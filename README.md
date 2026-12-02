@@ -11,6 +11,8 @@ using a reward that a program checks automatically (a *verifiable reward*).
 >
 > Model weights are not stored on GitHub.
 
+**Live demo:** [huggingface.co/spaces/hamasraja0/countdown-grpo](https://huggingface.co/spaces/hamasraja0/countdown-grpo)
+
 ---
 
 ## The task: Countdown
@@ -42,10 +44,9 @@ so we need no human labels and no judge model.
 ## Project structure
 ```
 data/                      generated puzzles (train / val / test / test_ood)
-docs/                      training plan and progress logs
-notebooks/                 Kaggle notebooks (evaluation and training)
+notebooks/                 Kaggle notebooks: baseline testing, Stage 1 and Stage 2 training, final evaluation
 results/                   metrics, model outputs, analyses, charts
-report/                    result summaries (RESULTS.md)
+report/                    project report
 src/data/generate.py       puzzle generator
 src/reward/verify.py       automated verifier + reward functions
 src/prompts.py             prompts for zero_shot / cot / grpo
@@ -53,9 +54,8 @@ src/train/grpo_train.py    GRPO + LoRA training (TRL)
 src/eval/evaluate.py       runs a model on the puzzles and scores it
 src/eval/trick_baselines.py      simple tricks and random guessing (no model)
 src/eval/error_analysis.py       why answers fail
-src/eval/summarize_stage.py      validation accuracy per checkpoint, picks the best
 src/eval/plot_learning_signal.py chart of the GRPO learning signal
-tests/verify_test.py       32 unit tests for the verifier
+tests/test_verify.py       32 unit tests for the verifier
 ```
 
 ## Dataset (v1, natural)
@@ -70,7 +70,7 @@ and using the result as the target (10–100), so every puzzle has a solution. S
 | `test_ood.jsonl` | 500 | 4 numbers | out-of-domain test (never trained) |
 
 **Known bias:** only 3.9% / 14.3% / 26.8% of 2 / 3 / 4-number puzzles use × or ÷.
-Most v1 puzzles can be solved with + and − only. This is why we built the balanced v2 dataset (branch `res`).
+Most v1 puzzles can be solved with + and − only. This is why we built the balanced v2 dataset (branch `version2`).
 
 ## Verifier
 Parses the answer with Python `ast` (Abstract Syntax Tree; it never runs code), allows only numbers,
@@ -128,7 +128,7 @@ GRPO training runs on Kaggle: see `notebooks/` and `src/train/grpo_train.py`.
 
 GRPO improves in-domain accuracy by about 65 points and beats random guessing on every level.
 **But** v1 is dominated by + and −, so this mostly measures +/− search.
-On the balanced v2 test (branch `res`), GRPO gets 92.2% / 30.8% / 11.4%,
+On the balanced v2 test (branch `version2`), GRPO gets 92.2% / 30.8% / 11.4%,
 and only 3.3% on 3-number puzzles that need × or ÷.
 
 ### Trick baselines (no model)
@@ -183,6 +183,17 @@ After GRPO, wrong answers are much closer to the target.
 
 ---
 
+## Live demo
+A Gradio web app compares the model **before** training (LoRA off) and **after** GRPO (LoRA on)
+on any puzzle, checks both answers with the same verifier, and shows the reward.
+It uses the final **v2** adapter (checkpoint 325).
+
+- **Hugging Face Space (ZeroGPU):** [huggingface.co/spaces/hamasraja0/countdown-grpo](https://huggingface.co/spaces/hamasraja0/countdown-grpo)
+  (free; each visitor has a small daily GPU quota)
+- **For seminars:** the same `app.py` runs on a free Colab T4 GPU and is shared through a Cloudflare tunnel (`trycloudflare.com`), with no per-user limit.
+
+---
+
 ## Status
 - [x] Data generator and verifier (32 tests)
 - [x] Trick baselines, model baselines, error analysis
@@ -190,10 +201,10 @@ After GRPO, wrong answers are much closer to the target.
 - [x] GRPO training script (`src/train/grpo_train.py`)
 - [x] Stage 1 and Stage 2 training (v1)
 - [x] Final evaluation: zero-shot vs CoT vs GRPO (v1)
-- [x] Balanced dataset and full re-run (v2, branch `res`)
+- [x] Balanced dataset and full re-run (v2, branch `version2`)
 - [x] Poster
-- [ ] Report
-- [ ] Web demo (Gradio)
+- [x] Web demo (Gradio, Hugging Face Space)
+- [ ] Report (in review)
 
 ## References
 - Shao et al. (2024). DeepSeekMath. arXiv:2402.03300 (GRPO)
