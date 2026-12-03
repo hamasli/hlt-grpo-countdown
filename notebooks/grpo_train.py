@@ -25,7 +25,7 @@ HOW (one training step)
 
 CURRICULUM
   Stage 1: --levels 2, 100 steps                                            -> checkpoints/stage1
-  Stage 2: --levels 3, 200 steps, --init_adapter checkpoints/stage1/final  -> checkpoints/stage2
+  Stage 2: --levels 3, 300 steps, --init_adapter checkpoints/stage1/final  -> checkpoints/stage2
   Stage 2 continues the Stage 1 LoRA weights, with a fresh optimizer.
 
 RUN (from the repo root)
